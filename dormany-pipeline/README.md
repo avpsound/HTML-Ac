@@ -32,6 +32,17 @@ python -m pipeline.browser check flow            # найдено ли поле 
 Драйвер проверен на локальном макете страницы (`tests/`), на реальных Flow и ChatGPT он ещё не запускался.
 Автоматизация чужих веб-интерфейсов может нарушать условия сервисов и ломаться при обновлениях, поэтому в смешанном режиме API остаётся запасным путём.
 
+## Локальные картинки: ComfyUI / SimpleGen
+Бэкенд `comfyui` отправляет задачу в локальный ComfyUI по HTTP (`COMFYUI_URL`) и забирает картинку: бесплатно, без лимитов, только видеокарта.
+Запускайте ComfyUI (или SimpleGen, если он поднимает ComfyUI) и ставьте в `.env`, например: `IMAGE_SCENES=comfyui,flow,openai`.
+Модели скачиваются одной командой на вашем ПК (RTX 4070 Super 12 ГБ: картинки да, видео не берём):
+```
+python tools/download_models.py --list
+python tools/download_models.py --dir "D:\ComfyUI\models" --presets sdxl,flux-schnell-fp8     # ~24 ГБ
+```
+Свой workflow: в ComfyUI сохраните через «Save (API Format)», подставьте метки `__PROMPT__ __WIDTH__ __HEIGHT__ __SEED__ __CKPT__`
+и укажите файл в `COMFYUI_WORKFLOW`. Лицензии: Flux schnell — Apache-2.0; Flux dev — некоммерческая, для монетизируемых роликов не берём.
+
 ## Очередь и бот
 ```
 python -m pipeline.queue add "Тема" [long|short]
