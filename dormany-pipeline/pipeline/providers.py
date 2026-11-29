@@ -53,22 +53,23 @@ def tts(text: str, out_path: Path) -> list[dict]:
     return out
 
 # ---------- Картинки ----------
-def image(prompt: str, out_path: Path, size: tuple[int, int], idx: int = 0) -> None:
-    if C.IMAGES == "mock":
-        from PIL import Image, ImageDraw, ImageFont
-        import colorsys, textwrap
-        w, h = size
-        hue = (idx * 0.137) % 1
-        c1 = tuple(int(x * 255) for x in colorsys.hsv_to_rgb(hue, .55, .35))
-        c2 = tuple(int(x * 255) for x in colorsys.hsv_to_rgb((hue + .08) % 1, .6, .12))
-        im = Image.new("RGB", size); d = ImageDraw.Draw(im)
-        for y in range(h):
-            k = y / h; d.line([(0, y), (w, y)], fill=tuple(int(a + (b - a) * k) for a, b in zip(c1, c2)))
-        f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", max(24, h // 22))
-        y = h // 3
-        for line in textwrap.wrap(prompt, width=34 if w > h else 22)[:7]:
-            d.text((w // 12, y), line, font=f, fill=(240, 230, 215)); y += int(f.size * 1.35)
-        im.save(out_path); return
-    if C.IMAGES == "gemini":
-        raise NotImplementedError("Подключите API картинок: реализуйте генерацию и сохраните файл в out_path")
-    raise ValueError(f"Неизвестный IMAGE_PROVIDER={C.IMAGES}")
+def image(prompt: str, out_path: Path, size: tuple[int, int], idx: int = 0, refs=None, purpose: str = "scenes") -> str:
+    """Генерация через роутер (images.py): порядок бэкендов и откат задаются в .env. Возвращает имя сработавшего бэкенда."""
+    from . import images
+    return images.router(purpose).generate(prompt, out_path, size, idx, refs)
+
+def mock_image(prompt: str, out_path: Path, size: tuple[int, int], idx: int = 0) -> None:
+    from PIL import Image, ImageDraw, ImageFont
+    import colorsys, textwrap
+    w, h = size
+    hue = (idx * 0.137) % 1
+    c1 = tuple(int(x * 255) for x in colorsys.hsv_to_rgb(hue, .55, .35))
+    c2 = tuple(int(x * 255) for x in colorsys.hsv_to_rgb((hue + .08) % 1, .6, .12))
+    im = Image.new("RGB", size); d = ImageDraw.Draw(im)
+    for y in range(h):
+        k = y / h; d.line([(0, y), (w, y)], fill=tuple(int(a + (b - a) * k) for a, b in zip(c1, c2)))
+    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", max(24, h // 22))
+    y = h // 3
+    for line in textwrap.wrap(prompt, width=34 if w > h else 22)[:7]:
+        d.text((w // 12, y), line, font=f, fill=(240, 230, 215)); y += int(f.size * 1.35)
+    im.save(out_path)

@@ -69,7 +69,9 @@ def shots(pd: Path, fmt: str = "long"):
     for sec in s["sections"]:
         for p in sec["phrases"]:
             f = pd / "shots" / f"{i:04d}.png"
-            if not _skip(f): P.image(p["visual_prompt"], f, C.FORMATS[fmt], i)
+            if not _skip(f):
+                used = P.image(p["visual_prompt"], f, C.FORMATS[fmt], i)
+                print(f"  кадр {i}: {used}", flush=True)
             i += 1
 
 # ---------------- 4. Вставки (даты, числа, карточки) → PNG-оверлеи ----------------
@@ -162,6 +164,14 @@ def edit(pd: Path, fmt: str = "long", subtitles: bool = True):
 def thumb(pd: Path, fmt: str = "long"):
     from PIL import Image, ImageDraw, ImageFont
     s = _load(pd, "script.json"); W, H = 1280, 720
+    from . import images as I
+    if I.router("thumbs").chain and I.router("thumbs").chain[0].name != "mock":
+        refs = [pd / "shots" / "0000.png"]                       # образец стиля/героя из первого кадра
+        try:
+            P.image(f"YouTube thumbnail 16:9, high contrast, bold readable text '{s['title'][:40]}', dramatic subject, "
+                    f"match the style of the attached image", pd / "thumb.png", (W, H), 0, refs, "thumbs"); return
+        except Exception as e:
+            print(f"  превью через ИИ не вышло ({e}), собираю простое", flush=True)
     im = Image.new("RGB", (W, H), (0, 0, 0)); first = Image.open(pd / "shots" / "0000.png").convert("RGB")
     im.paste(first.resize((W * 5 // 9, H)), (0, 0)); d = ImageDraw.Draw(im)
     f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 92)

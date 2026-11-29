@@ -2,4 +2,5 @@ anthropic
 python-dotenv
 python-telegram-bot>=20
 requests
+playwright
 Pillow

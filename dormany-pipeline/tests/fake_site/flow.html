@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><body style="font:16px sans-serif">
+<h3>Fake Flow</h3><div id=grid></div>
+<textarea id=p placeholder="What do you want to create?" style="width:600px;height:60px"></textarea>
+<script>
+const p=document.getElementById('p');
+p.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); const t=p.value; p.value='';
+  setTimeout(()=>{ for(let k=0;k<2;k++){ const c=document.createElement('canvas'); c.width=640;c.height=360;
+    const x=c.getContext('2d'); x.fillStyle=`hsl(${(t.length*37+k*60)%360},60%,40%)`; x.fillRect(0,0,640,360);
+    x.fillStyle='#fff'; x.font='28px sans-serif'; x.fillText(t.slice(0,40),20,180);
+    const i=new Image(); i.src=c.toDataURL('image/png'); i.className='gen'; document.getElementById('grid').appendChild(i);} },1500);} });
+</script>

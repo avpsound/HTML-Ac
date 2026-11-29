@@ -4,3 +4,4 @@ projects/*
 __pycache__/
 queue.db
 PAUSE
+browser_profiles/
