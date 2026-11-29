@@ -1,21 +1,30 @@
 # Dormany-like pipeline
 
-Конвейер: тема → сценарий → озвучка с таймингами → кадры → моушн-вставки → монтаж → превью.
-Каждый этап пишет файлы в `projects/<имя>/` и пропускается, если результат уже есть (можно продолжить после сбоя).
+Тема → сценарий → озвучка с таймингами → кадры → вставки → монтаж (зум, субтитры) → превью. Очередь и Telegram-пульт.
 
-## Запуск
+## Быстрый старт (без ключей, mock-режим)
 ```
-pip install -r requirements.txt
-cp .env.example .env   # ключи
-python -m pipeline.run "Тема ролика" --name demo --format long
+pip install -r requirements.txt     # нужен ffmpeg в PATH
+python -m pipeline.run "Тема ролика" --name demo                 # 16:9, projects/demo/final.mp4
+python -m pipeline.run "Тема" --name demo_s --format short       # 9:16, субтитры по слову
 ```
-Этапы по отдельности: `python -m pipeline.run --name demo --only script`.
+Без ключей сценарий, голос и картинки заглушки: проверяется сборка, а не качество.
 
-## Структура
-- `pipeline/` — этапы (script, voice, shots, motion, edit, thumb) и оркестратор `run.py`
-- `templates/motion/` — HTML-шаблоны вставок (дата, карта, число, карточка) для рендера
-- `projects/` — результаты (в git не попадают)
-- `docs/analysis.md` — разбор референса; `docs/reference/` — кадры из видео референса
+## Реальные провайдеры
+Заполните `.env` (см. `.env.example`): `ANTHROPIC_API_KEY` включает сценарий через Claude (план → раздел за разделом),
+`ELEVENLABS_API_KEY` — озвучку с пословными таймингами. Картинки: `pipeline/providers.py::image` — подключите API (IMAGE_PROVIDER).
+На ПК с NVIDIA: `VIDEO_ENCODER=h264_nvenc`.
 
-## Состояние
-Скелет: этапы описаны и подключены, провайдеры (LLM/TTS/картинки) — заглушки в `providers.py`.
+## Очередь и бот
+```
+python -m pipeline.queue add "Тема" [long|short]
+python -m pipeline.queue work        # воркер: по одному ролику
+python -m pipeline.bot               # Telegram: /new /short /queue /pause /resume /remove /first
+```
+
+## Структура проекта ролика (`projects/<имя>/`)
+`script.json` → `timeline.json` + `voice.wav` → `shots/*.png` → `motion/*.png` → `clips/` → `final.mp4`, `thumb.png`.
+Этап пропускается, если его результат уже есть: после сбоя запуск продолжает с места остановки.
+
+## Дальше (см. docs/plan.md)
+Картинки через реальный API, вставки Remotion (карты, инфографика), шаблоны каналов и радар ниш, превью с автоправками, режим анимации 9:16, десктоп-UI.
