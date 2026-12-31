@@ -1,0 +1,2 @@
+{"flow":{"url":"http://127.0.0.1:8765/flow.html","new_chat_each_time":false,"prompt":"#p","file_input":"","submit":"Enter","images":"img.gen","min_new_images":1,"timeout_sec":30,"limit_markers":["reached the limit"]},
+ "chatgpt":{"url":"http://127.0.0.1:8765/limit.html","new_chat_each_time":true,"prompt":"#p","file_input":"","submit":"Enter","images":"img.gen","min_new_images":1,"timeout_sec":20,"limit_markers":["reached the limit"]}}

@@ -1,0 +1,7 @@
+projects/*
+!projects/.gitkeep
+.env
+__pycache__/
+queue.db
+PAUSE
+browser_profiles/

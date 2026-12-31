@@ -1,0 +1,28 @@
+{
+  "_comment": "Селекторы интерфейсов. Интерфейсы сайтов меняются: если драйвер не находит поле или картинки, поправьте здесь, код трогать не нужно. Проверка: python -m pipeline.browser check flow",
+  "flow": {
+    "url": "https://labs.google/fx/tools/flow",
+    "project_url_env": "FLOW_PROJECT_URL",
+    "new_chat_each_time": false,
+    "prompt": "textarea, [contenteditable='true'], [role='textbox']",
+    "file_input": "input[type=file]",
+    "submit": "Enter",
+    "submit_selector": "",
+    "images": "img[src^='blob:'], img[src*='googleusercontent'], img[src*='storage.googleapis'], img[src*='flow-camera']",
+    "min_new_images": 1,
+    "timeout_sec": 240,
+    "limit_markers": ["quota", "limit reached", "превышен", "лимит"]
+  },
+  "chatgpt": {
+    "url": "https://chatgpt.com/",
+    "new_chat_each_time": true,
+    "prompt": "#prompt-textarea",
+    "file_input": "input[type=file]",
+    "submit": "Enter",
+    "submit_selector": "",
+    "images": "img[alt*='Generated'], img[src*='oaiusercontent'], img[src*='estuary']",
+    "min_new_images": 1,
+    "timeout_sec": 300,
+    "limit_markers": ["reached the limit", "limit resets", "достигли лимита", "лимит"]
+  }
+}
